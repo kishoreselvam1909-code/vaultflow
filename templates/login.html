@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VaultFlow | Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background: #0b0f1a; }
+        .glass-panel { background: rgba(23, 28, 41, 0.8); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.05); }
+    </style>
+</head>
+<body class="text-slate-200 min-h-screen flex items-center justify-center p-4">
+    <div class="max-w-md w-full glass-panel rounded-[2rem] p-10 shadow-2xl">
+        <div class="text-center mb-10">
+            <h1 id="title" class="text-3xl font-bold text-indigo-400">Login to Your Vault</h1>
+            <p class="text-slate-500 text-sm mt-2">Secure, client-side file encryption</p>
+        </div>
+        <div class="space-y-4">
+            <input type="email" id="email" placeholder="example@gmail.com" class="w-full bg-[#1e2536] border border-slate-700 rounded-xl px-5 py-4 outline-none focus:ring-2 focus:ring-indigo-500">
+            <input type="password" id="pass" placeholder="••••••••" class="w-full bg-[#1e2536] border border-slate-700 rounded-xl px-5 py-4 outline-none focus:ring-2 focus:ring-indigo-500">
+            <button onclick="auth()" id="btn" class="w-full bg-indigo-600 hover:bg-indigo-500 py-4 rounded-xl font-bold transition-all">Sign in</button>
+            <p class="text-center text-sm text-slate-500 mt-4">Don't have an account? <a href="#" onclick="toggleMode()" id="toggle" class="text-indigo-400">Register</a></p>
+        </div>
+    </div>
+
+    <script>
+        let isLogin = true;
+        function toggleMode() {
+            isLogin = !isLogin;
+            document.getElementById('title').innerText = isLogin ? "Login to Your Vault" : "Create Your Vault";
+            document.getElementById('btn').innerText = isLogin ? "Sign in" : "Register";
+            document.getElementById('toggle').innerText = isLogin ? "Register" : "Login";
+        }
+
+        async function auth() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('pass').value;
+            const route = isLogin ? '/login' : '/register';
+            
+            const res = await fetch(route, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ email, password })
+            });
+            
+            const data = await res.json();
+
+            if (res.ok) {
+                if(isLogin) window.location.href = '/dashboard';
+                else { alert("Registered! Now Login."); toggleMode(); }
+            } else {
+                alert(data.message || "Auth Failed");
+            }
+        }
+    </script>
+</body>
+</html>
